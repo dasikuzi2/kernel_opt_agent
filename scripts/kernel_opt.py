@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,6 +68,7 @@ COMMAND_GROUPS: dict[str, dict[str, Command]] = {
         "certify": Command("emit_certificate.py", "recompute and emit the limit certificate"),
         "report-validate": Command("validate_human_review_report.py", "validate review-report semantics"),
         "report-render": Command("render_human_review_report.py", "render the validated Chinese HTML report"),
+        "upstream-package": Command("upstream_package.py", "build a hash-bound fail-closed pull-request package"),
     },
 }
 COMMANDS = {name: command for group in COMMAND_GROUPS.values() for name, command in group.items()}
@@ -92,8 +94,11 @@ def main() -> int:
     # modules import shared helpers from scripts/; disable bytecode generation
     # before exec so normal framework use never creates scripts/__pycache__.
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
-    os.execv(sys.executable, [sys.executable, str(target), *forwarded])
-    return 127
+    completed = subprocess.run(
+        [sys.executable, str(target), *forwarded],
+        check=False,
+    )
+    return completed.returncode
 
 
 if __name__ == "__main__":
