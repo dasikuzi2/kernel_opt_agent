@@ -50,6 +50,23 @@ mutation requires new authority.
   Otherwise use candidate A/B, existing evidence or no measurement.
 - Separate screening from qualification. Freeze configuration, sample,
   process-launch, wall-clock and revision budgets before materialization.
+- Before a costly build or GPU run whose output feeds an analyzer, assembler
+  or decision gate, run `qualification-pipeline-canary` with representative
+  synthetic data through the real argv-form producer and every downstream
+  consumer. Exercise both an accepted fixture and each terminal candidate
+  outcome that can occur during the costly run, including correctness or
+  materiality rejection. A nonzero exit code may be the expected result of a
+  negative fixture, but the stage must still create its declared terminal
+  artifact; an exception or expected exit without that artifact is pipeline
+  incompatibility. Require every declared output to be created or changed. A
+  passing canary proves command and artifact compatibility only; it is not
+  execution authorization, correctness evidence or a performance claim. List
+  every producer, analyzer, validator and immutable data file needed by the
+  canary in `required_inputs` with its SHA-256. The runner verifies the complete
+  input set before starting stage one, so a missing downstream consumer cannot
+  waste an otherwise successful producer run. For every declared Python input,
+  the runner also follows imports that resolve to files inside the artifact root
+  and rejects an omitted local helper before stage one.
 - Preserve the mathematical result and public ABI unless the user authorizes a
   change.  Record every authorized relaxation explicitly.
 - Separate mathematical DAG edges from schedule-induced serialization.

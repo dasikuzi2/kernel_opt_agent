@@ -108,6 +108,41 @@ python3 scripts/kernel_opt.py advance --run runs/<run-id> --to BASELINE
 The enforced order is planning, production-exact baseline, modeling,
 P0--P3 experiments, production/P4 validation, certification and completion.
 
+## Preflight a producer-to-consumer pipeline
+
+Before spending build or GPU budget, exercise the real producer, analyzer and
+decision commands on representative synthetic data:
+
+```bash
+python3 scripts/kernel_opt.py qualification-pipeline-canary \
+  --spec runs/<run-id>/experiments/pipeline-canary.json \
+  --artifact-root runs/<run-id>/raw/pipeline-canary \
+  --output runs/<run-id>/raw/pipeline-canary/receipt.json
+```
+
+Each stage is an argv array with a bounded timeout and explicit fresh outputs.
+The runner executes stages without a shell, stops at the first failed command,
+hashes stdout, stderr and outputs, and writes the terminal receipt once. Use
+`{python}` and `{artifact_root}` placeholders for portable paths. This gate
+catches producer/consumer field, scope and terminal-case mismatches; it does
+not authorize execution or create correctness or performance evidence.
+
+Declare every producer, analyzer, validator and immutable data dependency in
+the spec's `required_inputs` array as an artifact-root-relative path plus
+SHA-256. The runner validates the whole set before stage one, preventing a
+missing or drifted downstream consumer from being discovered only after the
+producer has run. Declared Python inputs are parsed recursively; any imported
+Python file that resolves inside the artifact root must also be hash-bound in
+`required_inputs`.
+
+Do not canary only the happy path. For an analyzer that returns `2` when a
+candidate fails correctness or materiality, add a synthetic negative stage
+with `expected_exit_code: 2` and declare its result JSON in
+`expected_outputs`. The canary accepts the nonzero exit only when the terminal
+artifact is actually created or changed. This catches analyzers that raise on
+an expected candidate rejection and leave the resource controller with no
+machine-readable result after an otherwise successful GPU run.
+
 ## Clean asset lifecycle
 
 Each directory has one owner:
