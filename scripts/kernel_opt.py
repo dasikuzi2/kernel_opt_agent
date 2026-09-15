@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -68,6 +69,32 @@ COMMAND_GROUPS: dict[str, dict[str, Command]] = {
         "report-validate": Command("validate_human_review_report.py", "validate review-report semantics"),
         "report-render": Command("render_human_review_report.py", "render the validated Chinese HTML report"),
     },
+    "upstream delivery": {
+        "upstream-prior-work": Command(
+            "upstream_prior_work.py",
+            "route open, merged and historically closed upstream overlaps",
+        ),
+        "upstream-review-state": Command(
+            "upstream_review_state.py",
+            "separate GitHub Draft, CI, reviewer and qualification gates",
+        ),
+        "upstream-review-handoff": Command(
+            "upstream_review_handoff.py",
+            "route prospective reviewer waits and bounded follow-ups",
+        ),
+        "upstream-delivery-inbox": Command(
+            "upstream_delivery_inbox.py",
+            "aggregate evidence-bound candidate delivery actions",
+        ),
+        "upstream-author-accountability": Command(
+            "upstream_author_accountability.py",
+            "issue an explicit exact-commit human Draft attestation",
+        ),
+        "upstream-draft-progress": Command(
+            "upstream_draft_progress.py",
+            "route stale, failed and completed Draft qualification",
+        ),
+    },
 }
 COMMANDS = {name: command for group in COMMAND_GROUPS.values() for name, command in group.items()}
 
@@ -84,16 +111,21 @@ def epilog() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, epilog=epilog(), formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=sorted(COMMANDS))
-    args, forwarded = parser.parse_known_args()
-    target = Path(__file__).resolve().with_name(COMMANDS[args.command].script)
+    if len(sys.argv) >= 2 and sys.argv[1] in COMMANDS:
+        command_name = sys.argv[1]
+        forwarded = sys.argv[2:]
+    else:
+        args = parser.parse_args()
+        command_name = args.command
+        forwarded = []
+    target = Path(__file__).resolve().with_name(COMMANDS[command_name].script)
     if not target.is_file():
         parser.error(f"command implementation is missing: {target}")
     # The public command must preserve reusable-zone purity.  Child command
     # modules import shared helpers from scripts/; disable bytecode generation
     # before exec so normal framework use never creates scripts/__pycache__.
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
-    os.execv(sys.executable, [sys.executable, str(target), *forwarded])
-    return 127
+    return subprocess.call([sys.executable, str(target), *forwarded])
 
 
 if __name__ == "__main__":
