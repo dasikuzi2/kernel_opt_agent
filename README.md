@@ -149,6 +149,36 @@ artifacts occur in a trusted reproduction receipt.
 
 See `skill/kernel-optimizer/references/` for the optimization protocol.
 
+## Runtime import preflight
+
+Before a candidate starts a GPU process or service, verify that the selected
+interpreter imports the intended source bytes and does not eagerly load an
+unrelated optional backend:
+
+```bash
+python3 scripts/kernel_opt.py runtime-import-preflight --print-template \
+  > runtime-import-preflight-request.json
+python3 scripts/kernel_opt.py runtime-import-preflight \
+  --request runtime-import-preflight-request.json \
+  --output runtime-import-preflight-result.json
+```
+
+Each import runs in a fresh CPU subprocess. The result binds the interpreter,
+module file and SHA-256, optional attribute origin, effective environment, and
+forbidden transitive module prefixes. This catches a workspace/site-packages
+mismatch, a missing generated Python/native interface, or an eager optional
+backend import before an expensive server or GPU qualification. It is only a
+read-only import preflight and never authorizes a build, service, GPU workload,
+correctness claim, or performance claim.
+
+Runtime import preflights also bind device visibility. Requests without an
+explicit device context must hide CUDA with `CUDA_VISIBLE_DEVICES=""` or `-1`.
+Mark imports that inspect CUDA platform state as
+`LEASED_CUDA_VISIBLE_REQUIRED`; execute them only with a
+`LEASED_EXACT_UUID` context whose ordered full UUID selector, lease id and
+authorization hash all match. A visible import may initialize CUDA even when
+it launches no workload, so its receipt must not be reported as CPU-only.
+
 ## Seeded hardware evidence
 
 The first adapter and historical dataset target an RTX 5090 / SM120 environment.
