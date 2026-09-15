@@ -25,6 +25,48 @@ COMMAND_GROUPS: dict[str, dict[str, Command]] = {
         "advance": Command("advance_run.py", "validate and advance one phase gate"),
         "audit": Command("audit_repository.py", "verify reusable-zone purity"),
     },
+    "qualification": {
+        "qualification-environment": Command(
+            "qualification_environment.py",
+            "reuse a compatible materialized qualification environment",
+        ),
+        "environment-cache-preflight": Command(
+            "environment_cache_preflight.py",
+            "fail closed before cache-bound downloads, JIT compilation, or builds",
+        ),
+        "cache-environment-exec": Command(
+            "run_with_cache_environment.py",
+            "run an authorized command with task-private framework caches",
+        ),
+        "qualification-environment-authorize": Command(
+            "qualification_environment_materialization.py",
+            "approve CPU-only qualification-environment materialization",
+        ),
+        "qualification-environment-dispatch": Command(
+            "qualification_environment_materialization_dispatch.py",
+            "consume one CPU-only materialization approval on its bound worker",
+        ),
+        "qualification-environment-remote-dispatch": Command(
+            "qualification_environment_remote_dispatch.py",
+            "transport an approved CPU-only preparation to its pinned worker",
+        ),
+        "qualification-environment-worker": Command(
+            "qualification_environment_worker.py",
+            "attest a preprovisioned qualification worker runtime",
+        ),
+        "qualification-worker-toolchain": Command(
+            "qualification_worker_toolchain_gate.py",
+            "reject missing or stale worker tools before a GPU lease",
+        ),
+        "qualification-source-bundle": Command(
+            "qualification_source_bundle.py",
+            "build or verify deterministic Git-object source transport",
+        ),
+        "resource-broker": Command(
+            "resource_broker.py",
+            "queue jobs and reserve compatible multi-GPU worker resources",
+        ),
+    },
     "hardware": {
         "hardware-discover": Command("discover_hardware.py", "query the target device and software stack"),
         "hardware-init": Command("init_hardware_evidence.py", "initialize the official-evidence manifest"),
