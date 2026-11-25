@@ -1,173 +1,100 @@
-# Kernel optimization repository instructions
+# Kernel optimization workspace
 
-These instructions apply to every agent working inside this repository.
+Help a fresh capable model understand hardware and reach correct, efficient
+operator implementations with less repeated work, GPU time and context cost.
+Keep evidence reusable and key decisions explainable. Use the model's judgment
+for analysis and implementation; use scripts for repeatable execution and
+measurement. These instructions supersede older mandatory workflow text in
+research references and historical community records for ordinary delivery work.
 
-## Mandatory intake gate
+The activities below are adaptable guidance, not a required sequence or a method
+whitelist. Choose, reorder or omit tools and research steps according to expected
+information value, reuse potential and the task's budget. Existing experience is
+a falsifiable prior; revise or reject it when conditions or evidence disagree.
+Keep numerical correctness, honest claims, user authority and shared-resource
+safety intact. Near-optimality is a conditional claim to justify, not an admission
+gate. Do not require a reasoning transcript; record the decisive hypothesis,
+reproduction, result and reason for changing direction once.
 
-At the start of every new optimization task, show the user a concise reminder
-that three inputs are required and ask for any missing fields:
+## Ordinary optimization work (default)
 
-1. Operator computation: equations or pseudocode, inputs/outputs/state,
-   shapes/strides/dtypes, numerical contract, aliasing and legal rewrites.
-2. Target workload: shape set, occurrence weights, execution modes, upstream
-   and downstream layouts, concurrency, graph mode and latency objective.
-3. Target hardware: exact device or permission to auto-discover it, software
-   stack, power/clock policy, allowed programming models and architecture-
-   specific features.
+- Resolve the computation, representative workload, target hardware and numerical
+  requirements from the task and existing evidence. Ask only for a missing choice
+  that materially changes the work. Record unknowns; cheap investigation can proceed.
+- Reuse relevant evidence when it can save work. The lightweight entry point is
+  `python scripts/kernel_opt.py knowledge search "<problem>"`; equivalent existing
+  evidence is fine. Check applicability before transfer, not just the architecture
+  name. Search results are suggestions, not rankings of scientific merit.
+- For unfamiliar hardware, `hardware/PROFILING.md` offers a first-layer handoff;
+  an equivalent existing profile is fine. Carry queried facts and unknowns forward.
+  Investigate gaps that can change a current or reusable future decision.
+  Inventory is not calibration or proof of an operator optimum.
+- Establish a runnable baseline and confirm the affected path is reached. Estimate
+  the possible whole-workload benefit before expensive implementation or tuning.
+  Choose the cheapest useful experiment; no fixed candidate count or universal
+  percentage threshold is required.
+- Choose candidate breadth and implementation scope by expected value; keep each
+  comparison interpretable. Run relevant correctness/regression checks and compare
+  matched baseline/candidate workloads. Use interleaved or randomized
+  repeats when order, clocks, caches or competing load could confound the result.
+  Preserve numerical semantics unless the task explicitly permits a relaxation.
+- Keep source, workload, hardware, reproduction commands, results and evidence
+  in the task's existing record or a lightweight `worklog init|record|status`
+  notebook. Record once, not in duplicate formats or for every routine tool call.
+  Bookkeeping is not a phase gate; existing notes need no migration.
+- End a candidate with a reviewable change or an evidence-backed stop/inconclusive
+  decision. Record the reason and what would justify reopening it. Repeated
+  environment repair should trigger a change of approach, not more planning files.
+- Follow the target repository's contribution rules. Draft and Ready decisions
+  depend on the actual change, applicable tests and the claims in the PR. A kernel
+  timing is not whole-model performance. Do not claim human review or signoff that
+  the human has not provided. Treat maintainer CI/review waits as delivery states.
 
-Do this even when historical defaults exist.  Historical input may be reused
-only after the user names a run or explicitly confirms reuse.  Read-only
-inspection may continue while fields are missing, but do not compile, tune,
-benchmark or change production code before the intake gate is complete.
+The default loop does not require `new-run`, `advance`, a supervisor document,
+resource-model closure, a SASS audit or a limit certificate. Reuse specialist tools
+when they answer a concrete question. Do not generate a new schema, validator or
+receipt family merely to describe ordinary progress.
 
-Once the three inputs are complete and the requested optimization scope is
-authorized, create the run and begin baseline/model construction immediately.
-Do not pause merely to ask the user what to do next.  Ask again only when a
-mathematical choice, correctness relaxation, expensive experiment or external
-mutation requires new authority.
+## Shared machines and independent work
 
-## Optimization invariants
+Use existing user authorization. Before using a shared GPU, check its live UUID,
+processes and load; choose compatible idle devices, isolate source/environment/
+caches, and verify the selected device mapping. Coordinate active use through one
+allocator or the site's existing scheduler to prevent simultaneous assignment.
+Historical broker queues and leases are not prerequisites for new work. Never
+preempt, reset or stop another task or alter its environment. Track your child
+processes and release only your own resources after completion.
 
-- Freeze a machine-readable operator contract, workload and hardware snapshot
-  before establishing the baseline.
-- Before recording any target-hardware capability, resource mapping or numeric
-  specification, archive an exact vendor-official source or official target-
-  device query with URL/command, version, locator and SHA-256. Search official
-  sources first. If the exact architecture/device is not documented clearly,
-  ask the developer for the official document location and stop hardware-model
-  construction. Never infer from a neighboring architecture or product.
-- Build an explicit optimization plan and target-microarchitecture resource
-  graph before changing launch parameters or implementation structure.
-- Generate at most 2--4 architecture-level candidates before requesting a
-  microbenchmark. Compute candidate-specific objective intervals and identify
-  exactly one unknown whose interval can flip the top-two ordering. `UNKNOWN`
-  in a resource ledger does not itself authorize measurement.
-- Separate `GLOBAL_SCHEDULER`, `MICROARCHITECTURE_ANALYST`, `EXPERIMENT_AGENT`
-  and `GLOBAL_SUPERVISOR` actor identities. The supervisor alone approves
-  dispatch and owns veto, budget, stop and replan authority.
-- Use an atomic microbenchmark only when a measurability contract shows that
-  its observable identifies the decision quantity with sufficient precision.
-  Otherwise use candidate A/B, existing evidence or no measurement.
-- Separate screening from qualification. Freeze configuration, sample,
-  process-launch, wall-clock and revision budgets before materialization.
-- Preserve the mathematical result and public ABI unless the user authorizes a
-  change.  Record every authorized relaxation explicitly.
-- Separate mathematical DAG edges from schedule-induced serialization.
-- Maintain a mandatory-work ledger before proposing a lower bound.
-- Time native GPU kernels with a method that excludes CPU enqueue gaps.  Treat
-  end-to-end CPU time and GPU active time as separate metrics.
-- A benchmark is comparable only when source identity, ABI, workload, launch
-  geometry, clocks, competing load and measurement semantics are recorded.
-- Every candidate ends in ACCEPT, REJECT or INCONCLUSIVE with raw evidence.
-- Every accepted candidate with inspectable device code requires a final-binary
-  PTX/SASS/resource audit.  Source syntax or PTX alone does not prove which
-  machine instructions ran.
-- Map mandatory work and instruction dependency chains to warp schedulers,
-  issue paths, register/shared-memory resources, compute pipelines, memory
-  paths, synchronization and architecture-specific engines that are relevant
-  to the target.  Unknown properties stay explicit.
-- Never call a theoretical peak, a calibrated service rate and an achieved
-  production time the same kind of limit.
-- Never turn an operator-specific measurement into a hardware fact.  Hardware
-  measurements must come from standalone synthetic microbenchmarks.
-- Generate the material-resource candidate set from final-binary instruction
-  classes plus the official-source manifest with
-  `scripts/kernel_opt.py resources-discover`.
-  A hand-written resource list, unresolved mapping or missing official document
-  is a planning-gate failure.
-- Treat a missing or unknown framework contract as a hard failure. Production
-  runs use `optimization-run-state-v4` plus `evidence-closed-v2`; only explicit
-  synthetic TEST fixtures may exercise legacy validation.
-- Execute only a sealed argv-form experiment contract. Raw samples, result,
-  static audit and reproduction log must be created or changed by that
-  execution, then hash-bound before result binding.
-- Apply experimental model changes through field-level transforms whose input,
-  before value, after value, units and uncertainty can be recomputed from the
-  bound result. Resource balance, schedule and tradeoff frontier must all be
-  reconciled before reranking.
-- A proof claim requires per-case immutable silicon, resource-service and DAG
-  lower bounds, a feasible-schedule upper bound, achieved confidence intervals
-  and a recomputed workload-weighted gap. SASS explanation without those bounds
-  may explain a residual but cannot prove a theoretical limit.
+Each task owns its work. Parallel helpers are useful for independent bounded
+implementation or review; do not require a standing scheduler/analyst/supervisor
+cast. Persist routine progress locally. The portfolio owner pulls results; send
+messages only for a real shared-resource conflict, invalidated active execution,
+or a decision that cannot be resolved under existing authority. Waiting alone is
+not a reason to keep creating artifacts or running periodic analysis.
 
-## Global scheduling and supervision authority
+## Knowledge that survives a run
 
-Every run has exactly one global scheduling/resource-modeling owner and one
-independent global supervisor. In a
-multi-agent workflow this is a dedicated global scheduler; in a single-agent
-workflow the active agent must explicitly hold the same role.  The role is an
-artifact and decision boundary, not an optional staffing convention.
+Use `knowledge/README.md` for the contribution format. Keep a lesson only when it
+changes a future decision: a non-obvious precondition, reusable implementation,
+matched counterexample, or a reproducible environment fix. Include applicability,
+exceptions and public evidence. Search for duplicates before adding; improve the
+existing entry when the lesson is the same. Label hypotheses honestly. Reading or
+validating a card does not establish a measured performance claim.
 
-Only the global scheduler may construct and rank the candidate frontier, declare a resource
-model closed, accept a schedule candidate or authorize a human limit report.
-Stage/kernel agents may propose hypotheses, implement candidates and return raw
-evidence, but they must not optimize a local stage by silently worsening a
-different resource or stage.
+Commit reusable code, focused tests and reviewed knowledge. Keep raw runs, model
+weights, profiles, worker addresses, credentials and private logs local. Publish
+small sanitized reproductions or stable public evidence links when useful.
+Repository-maintenance PRs are separate from community optimization results.
 
-Only the global supervisor may approve or veto dispatch. The exact experiment,
-decision contract, measurability contract, objective, frontier and tier budget
-are hash-bound in `supervisor_approval.json`; an edit invalidates approval. A
-technical failure enters `AWAITING_SUPERVISOR_REVIEW`; a causal rejection enters
-`HALT_AND_REPLAN`. Neither state may automatically return to `PLANNED`.
+## Optional performance-limit research
 
-The global scheduler owns `models/global_schedule_state.json`,
-`models/resource_balance.json`, `models/tradeoff_frontier.json` and
-`models/experiment_queue.json`.  Read
-`skill/kernel-optimizer/references/global_scheduler.md` before plan
-construction or delegation.  Missing ownership, resource coverage, utilization
-semantics, tradeoff accounting or model-driven experiment requests is a phase-
-gate failure, not a documentation omission.
+Use `hardware/PROFILING.md` for lightweight conditional resource-gap analysis.
+Use `skill/kernel-optimizer/references/limit_research.md` when the deliverable
+needs that formal protocol or you deliberately choose it for the task. Its
+existing strict requirements do not block ordinary analysis or a useful PR.
 
-Use `scripts/kernel_opt.py experiment-rank` for a reproducible candidate-
-specific decision-value ranking receipt. Use `experiment-materialize`,
-`experiment-approve` and `experiment-dispatch`;
-`DISPATCHED` is forbidden until source,
-commands, parameter matrix, controls, expected final SASS and artifact paths
-are hash-bound and executable. Bind results with `experiment-bind`, then use
-`experiment-apply` and `experiment-reconcile` before executing another
-hypothesis. All command names in this paragraph use the public
-`scripts/kernel_opt.py` entrypoint.
+## Repository changes
 
-## Required run artifacts
-
-Use the public `scripts/kernel_opt.py` command surface for normal operation;
-direct script entrypoints are implementation modules. Use `new-run` to create
-a run. Keep raw samples immutable and derive
-summaries from them.  A completed run contains the frozen inputs, baseline,
-optimization plan, microarchitecture model, work ledger,
-  mathematical/current DAGs, global scheduling state, per-resource balance,
-  compute-memory tradeoff frontier, model-driven experiment queue,
-  per-candidate instruction audits, model-driven experiment requests and candidate decisions,
-  environment identity, reproduction command and a limit certificate.
-
-Every run advances only through `scripts/kernel_opt.py advance` in this order:
-
-`PLANNING -> BASELINE -> MODELING -> EXPERIMENT -> PRODUCTION_VALIDATION ->
-CERTIFICATION -> COMPLETE`.
-
-Do not hand-edit phase state or perform work belonging to a later phase.  The
-run maintains production baselines, a P0--P4 microbenchmark plan, a calibrated
-SASS/resource schedule, cross-layer prediction validation and production
-validation.  `NOT_APPLICABLE` requires evidence and cannot bypass P0, P1, P3 or
-P4 for a performance-limit claim.
-
-## Reusable asset boundary
-
-- Develop new probes only under a run's `microbench_candidates/` directory.
-- Automatically attempt promotion when a probe becomes
-  application-independent.  Use the promotion and repository-audit scripts;
-  failed checks leave the probe run-local.
-- Promotion uses structured, hash-bound check results and at least two
-  independent cold-start receipts. Device-calibrated status additionally
-  requires a registered `EVIDENCE_CLOSED_V2` hardware measurement; historical
-  or self-declared `PASS` records cannot parameterize a model.
-- `microbench/` contains only promoted definitions and source.  It must never
-  contain raw samples, profiles, binaries, caches, production imports or
-  application-specific names and paths.
-- Published benchmark packages and registered measurement bundles are
-  append-only.  Create a new version instead of overwriting one.
-- Run `scripts/kernel_opt.py audit` after promotion and before completing a
-  run.  Directory purity is a release gate.
-
-Read `skill/kernel-optimizer/SKILL.md` for routing.  Load only the reference
-needed for the current phase.
+Preserve unrelated working-tree edits and historical experiment evidence. Keep
+the default interface small and standard-library-only. Test changed behavior and
+the affected existing tools; do not expand testing merely to increase test counts.
