@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Fit T(x)=alpha+beta*x from raw CSV points with bootstrap uncertainty."""
+"""Fit T(x)=alpha+beta*x to per-x medians and bootstrap the slope.
+
+Each group is resampled at its original size, assuming independent observations
+within each x. A zero-width interval can arise from singleton or constant groups.
+"""
 
 from __future__ import annotations
 
@@ -64,7 +68,10 @@ def main():
     rng = random.Random(20260826)
     slopes = []
     for _ in range(args.bootstrap):
-        sampled = [rng.choice(groups[x]) for x in xs]
+        sampled = [
+            statistics.median(rng.choice(groups[x]) for _ in groups[x])
+            for x in xs
+        ]
         slopes.append(ols(xs, sampled)[1])
     local = [
         {"from": a, "to": b, "slope": (ys[i + 1] - ys[i]) / (b - a)}
